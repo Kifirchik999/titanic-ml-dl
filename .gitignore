@@ -4,3 +4,4 @@ __pycache__/
 data/*.csv
 outputs/*.csv
 catboost_info/
+.idea/
