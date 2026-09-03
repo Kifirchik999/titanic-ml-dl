@@ -14,6 +14,7 @@ N_SPLITS = cfg["n_splits"]
 TRAIN_PATH = Path(cfg["paths"]["train"])
 TEST_PATH = Path(cfg["paths"]["test"])
 OUTPUT_DIR = Path(cfg["paths"]["output"])
+MODEL_DIR = Path(cfg["paths"]["model_dir"])
 
 FEATURES = cfg["features"]["all"]
 NUMERIC_FEATURES = cfg["features"]["numeric"]

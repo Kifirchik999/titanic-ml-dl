@@ -1,5 +1,9 @@
 import pandas as pd
 import config
+import argparse
+
+from src.tuning import tune_xgboost
+from src.inference import predict
 from src.data import load_data
 from src.features import create_features
 from src.modeling import (
@@ -12,7 +16,7 @@ from src.cross_validate import (
 from src.train import fit_final_model
 
 
-def main() -> None:
+def run_train() -> None:
     """Run preprocessing, cross-validation, final training and submission creation."""
     train, test = load_data()
     train = create_features(train)
@@ -57,5 +61,50 @@ def main() -> None:
     print(f"Saved: {submission_path}")
 
 
+def run_inference():
+    _, test = load_data()
+
+    predictions = predict(test)
+
+    submission = pd.DataFrame({
+        "PassengerId": test["PassengerId"].astype(int),
+        "Survived": predictions,
+    })
+
+    config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+    submission_path = config.OUTPUT_DIR / "submission.csv"
+    submission.to_csv(submission_path, index=False)
+
+    print(f"Saved: {submission_path}")
+
+def run_tuning():
+    train, _ = load_data()
+
+    train = create_features(train)
+
+    X = train[config.FEATURES].copy()
+    y = train[config.TARGET].copy()
+
+    tune_xgboost(X, y)
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "mode",
+        choices=["train", "inference", "tuning"],
+    )
+    args = parser.parse_args()
+
+    if args.mode == "train":
+        run_train()
+    elif args.mode == "inference":
+        run_inference()
+    elif args.mode == "tuning":
+        run_tuning()
+
+
 if __name__ == "__main__":
     main()
+
+
